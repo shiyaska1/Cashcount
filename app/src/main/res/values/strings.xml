@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">UPI SMS Tracker</string>
+    <string name="tab_received">Money In (UPI)</string>
+    <string name="tab_sent">Money Out (UPI)</string>
+    <string name="action_sync">Sync SMS</string>
+    <string name="permission_required_message">READ SMS and RECEIVE SMS permissions are required to read UPI transaction messages. Please grant them from Settings.</string>
+    <string name="sync_complete_message">Sync complete — %1$d new UPI transaction(s) found</string>
+    <string name="grand_total_label">Grand total</string>
+    <string name="select_date_range">Select date range</string>
+    <string name="no_transactions">No UPI transactions in this range</string>
+    <string name="transactions_for_day">Transactions</string>
+</resources>
