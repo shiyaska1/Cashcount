@@ -5,6 +5,9 @@ import android.content.Context
 import android.content.Intent
 import android.provider.Telephony
 import com.jenson.upitracker.data.AppDatabase
+import com.jenson.upitracker.repository.TransactionRepository
+import com.jenson.upitracker.service.UpiMonitorService
+import com.jenson.upitracker.util.Prefs
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -28,7 +31,7 @@ class SmsReceiver : BroadcastReceiver() {
 
         CoroutineScope(Dispatchers.IO).launch {
             try {
-                val dao = AppDatabase.getInstance(appContext).transactionDao()
+                val repo = TransactionRepository(AppDatabase.getInstance(appContext).transactionDao())
                 // A multi-part SMS arrives as several PDUs for the same logical
                 // message; concatenate the bodies before parsing so long
                 // messages aren't mis-parsed as several fragments.
@@ -38,7 +41,16 @@ class SmsReceiver : BroadcastReceiver() {
 
                 val parsed = UpiSmsParser.parse(body, sender, timestamp) ?: return@launch
                 val uniqueKey = "bcast_${sender}_${timestamp}_${body.hashCode()}"
-                dao.insertIgnore(parsed.copy(uniqueKey = uniqueKey))
+
+                // insertDeduped also catches the case where this same real-world
+                // payment was already recorded from a different SMS (e.g. a
+                // wallet/PSP app's instant notice, with the bank's own
+                // settlement SMS following later) by matching on UPI ref number.
+                val inserted = repo.insertDeduped(parsed.copy(uniqueKey = uniqueKey))
+
+                if (inserted && Prefs.isMonitoringEnabled(appContext)) {
+                    UpiMonitorService.notifyNewTransaction(appContext, parsed.type, parsed.amount)
+                }
             } finally {
                 pendingResult.finish()
             }

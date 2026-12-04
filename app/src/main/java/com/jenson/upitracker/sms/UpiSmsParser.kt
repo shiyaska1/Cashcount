@@ -79,7 +79,17 @@ object UpiSmsParser {
         )
     }
 
-    private fun guessBank(sender: String): String {
+    /**
+     * Returns a friendly bank name when the sender ID matches a known bank,
+     * or null when it doesn't. Returning null (rather than echoing the raw
+     * sender ID back) matters: the UI falls back to showing the raw sender
+     * only once, in the "bank" line — if this returned the sender itself,
+     * the unrecognized sender ID would end up displayed twice on the same
+     * row (once as the "counterparty" fallback, once as the "bank" line),
+     * which looks like a duplicated/glitched entry even though it's really
+     * just one transaction from an unrecognized sender.
+     */
+    private fun guessBank(sender: String): String? {
         val s = sender.uppercase()
         return when {
             s.contains("HDFC") -> "HDFC Bank"
@@ -96,7 +106,18 @@ object UpiSmsParser {
             s.contains("INDUS") -> "IndusInd Bank"
             s.contains("PAYTM") -> "Paytm Payments Bank"
             s.contains("FEDBNK") || s.contains("FEDERAL") -> "Federal Bank"
-            else -> sender
+            s.contains("ESAF") -> "ESAF Small Finance Bank"
+            s.contains("AUBANK") || s.contains("AU BANK") || s.contains("AUSFB") -> "AU Small Finance Bank"
+            s.contains("EQUITAS") -> "Equitas Small Finance Bank"
+            s.contains("UJJIVAN") -> "Ujjivan Small Finance Bank"
+            s.contains("DBS") -> "DBS Bank"
+            s.contains("RBLBNK") || s.contains("RBL") -> "RBL Bank"
+            s.contains("SCBL") || s.contains("STANCHART") -> "Standard Chartered Bank"
+            s.contains("HSBC") -> "HSBC"
+            s.contains("BOI") -> "Bank of India"
+            s.contains("CENTBK") || s.contains("CENTRAL") -> "Central Bank of India"
+            s.contains("INDBNK") || s.contains("INDIAN BANK") -> "Indian Bank"
+            else -> null
         }
     }
 }
